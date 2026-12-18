@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hidráulica de um HPU</title>
+<meta name="claude:search" content="Explicador interativo em português de um grupo hidráulico (HPU). Um percurso guiado em seis passos: ligas o motor, mudas as válvulas e a carga e vês o óleo a circular num esquema com símbolos ISO 1219, com a peça em corte ao lado. Clicas numa peça do esquema para saber o que é. Tem vistas em corte da válvula direcional, da limitadora e da bomba de engrenagens que se mexem com os comandos. Mostra também como o grupo se instala num navio para mover um guincho. Inclui uma calculadora de caudal e potência, uma biblioteca de símbolos com nomes em inglês e neerlandês e a leitura do código de uma válvula direcional. Fundo branco de desenho técnico, linhas vermelhas e azuis, amarelo nos comandos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bd:light-dark(#b9bbb6,#4a545c);--bg:light-dark(#fff,#12161a);--ink:light-dark(#14181c,#eef1f3);--pl:light-dark(#e6e6e1,#1f262c);--mu:light-dark(#555b62,#a7b0b8);--hp:light-dark(#d9281c,#ff6a5c);--lp:light-dark(#1763c7,#62a8ff);--ac:#ffd60a;--on:#14181c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Semi Condensed",Barlow,"Segoe UI",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(26px,3.6vw,36px)}h3{font-size:21px}
+p{margin:.5em 0;max-width:68ch}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:auto}
+.scroll{overflow-x:auto}
+nav{display:flex;gap:20px;margin-top:10px;font-weight:600}nav a{flex:none}
+.two{display:grid;gap:28px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:start;margin-top:20px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.cap{font-size:14px;color:var(--mu)}
+button{font:600 15px Barlow,"Segoe UI",sans-serif;min-height:44px;padding:8px 14px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer;border-radius:0}
+button[aria-pressed=true]{background:var(--ac);color:var(--on)}
+button:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--lp);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.seg{display:flex}.seg button{flex:1;margin-left:-2px}.seg button:first-child{margin-left:0}
+label{display:block;font-weight:600}
+input[type=range]{width:100%;height:44px;accent-color:var(--ink)}
+input[type=number]{font:16px Barlow,"Segoe UI",sans-serif;width:100%;min-height:44px;padding:8px;border:2px solid var(--ink);background:var(--bg);color:var(--ink)}
+.ctl{background:var(--pl);padding:20px;display:grid;gap:16px}
+.out{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}
+.num{font-size:40px;display:block}
+#say{margin:0;padding:14px;background:var(--bg);max-width:none}
+
+#sch{display:block;width:100%;min-width:560px;height:auto}
+#sch .sym{fill:var(--bg);stroke:var(--ink);stroke-width:2.5}
+#sch .ln{fill:none;stroke:var(--ink);stroke-width:2}
+#sch .pil{fill:none;stroke:var(--ink);stroke-width:1.5;stroke-dasharray:5 4}
+.k{fill:var(--ink)}
+#sch text{fill:var(--ink);font:500 14px Barlow,"Segoe UI",sans-serif}
+#sch .pt{font-weight:600}
+.oil{fill:var(--lp);opacity:.22}
+.pipe{fill:none;stroke:var(--ink);stroke-width:2.5;transition:stroke .25s,stroke-width .25s}
+.pipe.hp{stroke:var(--hp);stroke-width:6}.pipe.lp{stroke:var(--lp);stroke-width:6}
+.fl{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:1 15;opacity:0}
+.fl.run{opacity:1;animation:fl .55s linear infinite}.fl.rev{animation-direction:reverse}
+@keyframes fl{to{stroke-dashoffset:-16}}
+#dv,#v22,#rva,#nd{transition:transform .3s}
+#nd{transform-origin:165px 244px}#drum{transform-origin:530px 110px}
+.spin{animation:sp 1.8s linear infinite}.spin.rev{animation-direction:reverse}
+@keyframes sp{to{transform:rotate(360deg)}}
+#sch .sol.on,#sch #em.on{fill:var(--ac)}
+#sch #em.on+text{fill:var(--on)}
+@media(prefers-reduced-motion:reduce){.fl.run,.spin{animation:none}#dv,#v22,#rva,#nd{transition:none}}
+
+.plane{background:var(--pl)}
+.rules{display:grid;gap:22px}
+.calc{background:var(--bg);padding:20px;display:grid;gap:14px}
+.f4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.read{display:grid;gap:12px 24px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin:22px 0;padding:0;list-style:none}
+.read b{display:block}
+.sg{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
+.sg button{display:grid;gap:6px;justify-items:center;padding:12px 6px;font-size:14px;line-height:1.2}
+.sy svg{height:56px;width:auto;max-width:100%;display:block}
+.sy svg *{fill:none;stroke:currentColor;stroke-width:2}
+.sy svg .k{fill:currentColor}.sy svg .d{stroke-dasharray:4 3}
+.sy svg text{fill:currentColor;stroke:none;font:600 17px Barlow,"Segoe UI",sans-serif}
+.sdv{background:var(--pl);padding:22px}
+.sdv svg{height:128px;margin-bottom:14px}
+#ship{display:block;width:100%;min-width:560px;height:auto}
+#ship .h{fill:var(--bg);stroke:var(--ink);stroke-width:2}
+#ship .l{fill:none;stroke:var(--ink);stroke-width:2}#ship .d{stroke-dasharray:6 5}
+#ship text{fill:var(--ink);font:500 15px Barlow,"Segoe UI",sans-serif}
+#ship .hl .h{fill:var(--ac)}#ship .hl .l{stroke:var(--hp);stroke-width:4}
+#shd{background:var(--bg);padding:22px}
+.cuts{display:grid;gap:28px;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);margin-top:20px}
+@media(max-width:900px){.cuts{grid-template-columns:minmax(0,1fr)}.cuts svg{max-width:420px}}
+.cut svg{display:block;width:100%;max-width:440px;height:auto;margin-bottom:12px}
+#cut-lim svg,#cut-bomba svg{max-width:230px}.cut[hidden]{display:none}
+.side{display:grid;gap:24px}.step{background:var(--pl);padding:20px;display:grid;gap:10px}.step p{margin:0}
+#dots button{min-width:44px;padding:8px}#st-d{font-weight:600}
+.go{background:var(--ink);color:var(--bg)}button:disabled{opacity:.35;cursor:default}
+.hit{fill:transparent;stroke:transparent;stroke-width:3;cursor:pointer;outline:none}.hit:hover,.hit:focus-visible,.hit.sel{stroke:var(--ac)}
+.ctl{margin-top:12px}
+.cut .bd{fill:var(--bd);stroke:var(--ink);stroke-width:2}
+.cut .cv{fill:var(--bg);transition:fill .25s}.cut .cv.hp{fill:var(--hp)}.cut .cv.lp{fill:var(--lp)}
+.cut .mv{fill:var(--ink)}.cut .ln{fill:none;stroke:var(--ink);stroke-width:2.5}
+.cut .tt{fill:none;stroke:var(--ink);stroke-width:10;stroke-dasharray:7 6.74}
+.cut .coil{fill:var(--bg);stroke:var(--ink);stroke-width:2}.cut .coil.on{fill:var(--ac)}
+.cut text{fill:var(--ink);font:600 15px Barlow,"Segoe UI",sans-serif}
+#spool,#pop,#scr,#spr{transition:transform .3s}#spr{transform-origin:100px 76px}
+@media(prefers-reduced-motion:reduce){#spool,#pop,#scr,#spr{transition:none}}
+.inv{background:var(--ink);color:var(--bg)}
+.code{display:grid;gap:10px;margin:22px 0;padding:0;list-style:none}
+.code li{display:grid;grid-template-columns:86px minmax(0,1fr);gap:16px;align-items:baseline}
+.code b{font:700 30px "Barlow Semi Condensed",Barlow,sans-serif;background:var(--ac);color:var(--on);padding:2px 10px;text-align:center}
+details{border-top:2px solid currentColor;padding:12px 0}
+summary{font-weight:600;cursor:pointer;min-height:44px;display:flex;align-items:center}
+</style>
+</head>
+<body>
+
+<header class="band" id="circuito"><div class="in">
+<h1>Como funciona um HPU</h1>
+<p>Seis passos. Em cada um mudas uma coisa e vês o que acontece ao óleo, no esquema e dentro da peça.</p>
+<nav class="scroll"><a href="#circuito">Passo a passo</a><a href="#navio">No navio</a><a href="#contas">Contas</a><a href="#simbolos">Símbolos</a><a href="#codigo">Código da válvula</a></nav>
+
+<div class="two">
+<div>
+<div class="scroll">
+<svg id="sch" viewBox="0 0 610 545" role="img" aria-label="Esquema hidráulico de um HPU com guincho">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto"><path class="k" d="M0,1L10,5L0,9z"/></marker></defs>
+<rect class="oil" x="30" y="492" width="470" height="38"/>
+<path class="ln" d="M30,470V530H500V470"/>
+<text x="40" y="522">Tanque</text>
+<g id="pipes"></g>
+<circle class="k" cx="165" cy="290" r="3.5"/><circle class="k" cx="210" cy="290" r="3.5"/><circle class="k" cx="330" cy="290" r="3.5"/>
+
+<circle id="em" class="sym" cx="50" cy="410" r="20"/><text x="50" y="415" text-anchor="middle" class="pt">M</text>
+<path class="ln" d="M70,407H96M70,413H96"/>
+<circle class="sym" cx="120" cy="410" r="24"/><path class="k" d="M120,388l9,14h-18z"/>
+<text x="50" y="449" text-anchor="middle">Motor</text><text x="150" y="415">Bomba</text>
+
+<path class="ln" d="M110,337L120,353L130,337"/><circle class="sym" cx="120" cy="340" r="6"/>
+<text x="104" y="345" text-anchor="end">Retenção</text>
+
+<circle class="sym" cx="165" cy="244" r="18"/><path id="nd" class="ln" d="M165,244V230"/><circle class="k" cx="165" cy="244" r="2.5"/>
+<text x="190" y="240">Manómetro</text><text x="190" y="258" id="gt" class="pt"></text>
+
+<path class="pil" d="M210,316H180V348H192"/>
+<rect class="sym" x="192" y="330" width="36" height="36"/>
+<path id="rva" class="ln" marker-end="url(#ah)" d="M201,335V361"/>
+<path class="ln" d="M228,348l4,-6l6,12l6,-12l6,12l4,-6"/>
+<path class="ln" marker-end="url(#ah)" d="M231,362L252,334"/>
+<text x="218" y="386">Limitadora</text><text x="218" y="404" id="rt" class="pt"></text>
+
+<g id="v22">
+<rect class="sym" x="315" y="333" width="30" height="30"/><rect class="sym" x="345" y="333" width="30" height="30"/>
+<path class="ln" marker-end="url(#ah)" d="M330,337V359"/>
+<path class="ln" d="M360,333V342M354,342H366M360,363V354M354,354H366"/>
+<path class="ln" d="M315,348l-3,-5l-5,10l-5,-10l-3,5"/>
+<rect id="s22" class="sym sol" x="375" y="339" width="16" height="18"/><path class="ln" d="M375,357L391,339"/>
+</g>
+<text x="338" y="386">Válvula 2/2</text>
+
+<g id="dv">
+<rect class="sym" x="314" y="168" width="44" height="44"/><rect class="sym" x="358" y="168" width="44" height="44"/><rect class="sym" x="402" y="168" width="44" height="44"/>
+<path class="ln" marker-end="url(#ah)" d="M325,208V173"/><path class="ln" marker-end="url(#ah)" d="M347,172V207"/>
+<path class="ln" d="M369,212V200M363,200H375M369,168V184L391,198M391,168V212"/>
+<path class="ln" marker-end="url(#ah)" d="M413,208L435,173"/><path class="ln" marker-end="url(#ah)" d="M413,172L435,207"/>
+<path class="ln" d="M314,190l-3,-6l-5,12l-5,-12l-3,6M446,190l3,-6l5,12l5,-12l3,6"/>
+<rect id="sa" class="sym sol" x="280" y="180" width="18" height="20"/><path class="ln" d="M280,200L298,180"/>
+<rect id="sb" class="sym sol" x="462" y="180" width="18" height="20"/><path class="ln" d="M462,180L480,200"/>
+</g>
+<text x="354" y="163" class="pt">A</text><text x="397" y="165" class="pt">B</text><text x="354" y="229" class="pt">P</text><text x="397" y="229" class="pt">T</text>
+<text x="452" y="232">Direcional 4/3</text>
+
+<circle class="sym" cx="470" cy="110" r="24"/><path class="k" d="M462,89h16l-8,12zM462,131h16l-8,-12z"/>
+<path class="ln" d="M494,107H514M494,113H514"/>
+<g id="drum"><circle class="sym" cx="530" cy="110" r="16"/><path class="ln" d="M530,94V126M514,110H546"/></g>
+<path class="ln" d="M546,110V190"/><rect id="ld" class="k" x="534" y="190" width="24" height="26"/>
+<text x="400" y="48">Motor hidráulico do guincho</text><text x="566" y="206">Carga</text>
+
+<path class="sym" d="M440,362L458,380L440,398L422,380Z"/><path class="pil" d="M426,380H454"/>
+<text x="464" y="385">Filtro de retorno</text>
+</svg>
+</div>
+<p class="cap">Vermelho: óleo sob pressão. Azul: aspiração e retorno. Pontos a andar: há caudal nessa linha. Amarelo: tem tensão elétrica. Clica numa peça para saberes o que é.</p>
+<div class="ctl">
+<p id="say" aria-live="polite"></p>
+<div class="out">
+<div><span class="num" id="o-p"></span>bar de pressão</div>
+<div><span class="num" id="o-q"></span>L/min no guincho</div>
+<div><span class="num" id="o-kw"></span>kW pedidos ao motor elétrico</div>
+<div><span class="num" id="o-h"></span>kW a virar calor</div>
+</div>
+<div class="row"><button id="b-on" aria-pressed="false"></button><button id="b-byp" aria-pressed="false"></button></div>
+<div><label>Válvula direcional</label>
+<div class="seg" id="dir"><button data-d="A">Enrolar</button><button data-d="0">Centro</button><button data-d="B">Desenrolar</button></div></div>
+<div><label for="r-load">Carga no guincho: pede <span id="o-pl"></span> bar</label><input id="r-load" type="range" min="0" max="100"></div>
+<div><label for="r-set">Limitadora: abre aos <span id="o-set"></span> bar</label><input id="r-set" type="range" min="50" max="200" step="5"></div>
+</div>
+</div>
+
+<div class="side">
+<div class="step">
+<div class="row" id="dots"></div>
+<h2 id="st-h"></h2><p id="st-t"></p><p id="st-d"></p>
+<div class="row"><button id="prev">Anterior</button><button id="next" class="go">Seguinte</button></div>
+</div>
+<div>
+<label>A mesma peça, cortada ao meio</label>
+<div class="seg" id="cuts" style="margin-bottom:14px"><button data-c="bomba">Bomba</button><button data-c="lim">Limitadora</button><button data-c="dir">Direcional</button></div>
+<div class="cut" id="cut-dir">
+<svg viewBox="0 0 420 200" role="img" aria-label="Corte de uma válvula direcional de êmbolo">
+<rect class="bd" x="40" y="50" width="340" height="110"/>
+<rect class="cv" x="40" y="90" width="340" height="30"/>
+<rect id="cA" class="cv" x="140" y="50" width="20" height="40"/><rect id="cB" class="cv" x="260" y="50" width="20" height="40"/>
+<rect id="cP" class="cv" x="200" y="120" width="20" height="40"/>
+<rect id="cT1" class="cv" x="95" y="120" width="20" height="40"/><rect id="cT2" class="cv" x="305" y="120" width="20" height="40"/>
+<rect id="kA" class="coil" x="2" y="75" width="38" height="60"/><rect id="kB" class="coil" x="380" y="75" width="38" height="60"/>
+<g id="spool">
+<rect id="cL" class="cv" x="93" y="90" width="104" height="30"/><rect id="cR" class="cv" x="223" y="90" width="104" height="30"/>
+<rect class="mv" x="30" y="101" width="360" height="8"/>
+<rect class="mv" x="65" y="90" width="28" height="30"/><rect class="mv" x="197" y="90" width="26" height="30"/><rect class="mv" x="327" y="90" width="28" height="30"/>
+</g>
+<text x="150" y="40" text-anchor="middle">A</text><text x="270" y="40" text-anchor="middle">B</text>
+<text x="210" y="182" text-anchor="middle">P</text><text x="105" y="182" text-anchor="middle">T</text><text x="315" y="182" text-anchor="middle">T</text>
+<text x="2" y="66">Bobina</text><text x="418" y="66" text-anchor="end">Bobina</text>
+</svg>
+<h3>Dentro da direcional desliza um êmbolo</h3>
+<p>O corpo é um bloco de aço com um furo ao comprido e canais para P, T, A e B. As partes grossas do êmbolo tapam canais. As partes finas deixam o óleo passar de um canal para o outro. A bobina com tensão empurra o êmbolo uns milímetros. Sem tensão, duas molas (não desenhadas) voltam a centrá-lo.</p>
+</div>
+<div class="cut" id="cut-lim">
+<svg viewBox="0 0 200 220" role="img" aria-label="Corte de uma válvula limitadora de pressão">
+<rect class="bd" x="50" y="30" width="100" height="170"/>
+<rect id="rCh" class="cv" x="70" y="60" width="60" height="90"/>
+<rect id="rIn" class="cv" x="90" y="150" width="20" height="50"/>
+<rect id="rOut" class="cv" x="130" y="110" width="20" height="24"/>
+<path id="spr" class="ln" d="M100,128l-12,-6l24,-10l-24,-10l24,-10l-24,-10l12,-6"/>
+<g id="pop"><path class="mv" d="M84,128H116V140L100,156L84,140Z"/></g>
+<g id="scr"><rect class="mv" x="80" y="66" width="40" height="10"/><rect class="mv" x="94" y="14" width="12" height="52"/></g>
+<text x="100" y="216" text-anchor="middle">P</text><text x="162" y="127">T</text>
+</svg>
+<h3>Na limitadora, a pressão luta contra uma mola</h3>
+<p>A mola empurra o cone contra a sede. A pressão empurra-o por baixo. Quando ganha à mola, o cone levanta e o óleo escapa para o tanque. Apertar o parafuso comprime a mola e sobe a pressão de abertura.</p>
+</div>
+<div class="cut" id="cut-bomba">
+<svg viewBox="0 0 200 220" role="img" aria-label="Corte de uma bomba de engrenagens">
+<rect class="bd" x="22" y="40" width="156" height="140" rx="44"/>
+<circle class="cv" cx="72" cy="110" r="42"/><circle class="cv" cx="128" cy="110" r="42"/>
+<rect id="gIn" class="cv" x="88" y="128" width="24" height="72"/><rect id="gOut" class="cv" x="88" y="20" width="24" height="72"/>
+<g id="g1" style="transform-origin:72px 110px"><circle class="mv" cx="72" cy="110" r="30"/><circle class="tt" cx="72" cy="110" r="35"/></g>
+<g id="g2" style="transform-origin:128px 110px"><circle class="mv" cx="128" cy="110" r="30"/><circle class="tt" cx="128" cy="110" r="35" stroke-dashoffset="6.9"/></g>
+<text x="100" y="216" text-anchor="middle">Aspiração</text><text x="100" y="14" text-anchor="middle">Saída</text>
+</svg>
+<h3>Na bomba, os dentes levam o óleo pela parede</h3>
+<p>Duas rodas dentadas rodam em sentidos opostos. O óleo vai preso entre os dentes e a parede, por fora. No meio, os dentes engrenam e não o deixam voltar. Cada volta leva sempre o mesmo volume: é a cilindrada.</p>
+</div>
+</div>
+<div class="sdv sy"></div>
+</div>
+</div>
+</div></header>
+
+<section class="band plane" id="contas"><div class="in">
+<h2>Três regras explicam quase tudo</h2>
+<div class="two">
+<div class="rules">
+<div><h3>A bomba dá caudal, não pressão</h3><p>Cada volta desloca sempre o mesmo volume de óleo. O caudal é a cilindrada vezes a rotação. Um motor elétrico de 4 polos a 50 Hz roda a cerca de 1450 rpm, por isso o caudal é praticamente constante.</p></div>
+<div><h3>A pressão nasce da resistência</h3><p>Sem carga não há pressão. É a carga que decide a pressão de trabalho. A limitadora só decide o máximo.</p></div>
+<div><h3>Pressão vezes caudal é potência</h3><p>É com esta conta que se escolhe o motor elétrico. A potência que não vira trabalho vira calor no óleo, e é o tanque que o tem de dissipar.</p></div>
+</div>
+<div class="calc">
+<h3>Faz as contas</h3>
+<div class="f4">
+<div><label for="c-V">Cilindrada (cm³/rot)</label><input id="c-V" type="number" min="1" step="0.5"></div>
+<div><label for="c-n">Rotação (rpm)</label><input id="c-n" type="number" min="1" step="10"></div>
+<div><label for="c-p">Pressão (bar)</label><input id="c-p" type="number" min="1" step="5"></div>
+<div><label for="c-eta">Rendimento (0 a 1)</label><input id="c-eta" type="number" min="0.1" max="1" step="0.01"></div>
+</div>
+<div class="out">
+<div><span class="num" id="k-q"></span>L/min de caudal<br><span class="cap">Q = V × n ÷ 1000</span></div>
+<div><span class="num" id="k-p"></span>kW no motor elétrico<br><span class="cap">P = p × Q ÷ 600 ÷ η</span></div>
+<div><span class="num" id="k-t"></span>litros de tanque<br><span class="cap">regra prática: 3 a 5 × Q</span></div>
+<div><span class="num" id="k-m"></span>kW, o motor normalizado a seguir</div>
+</div>
+<p class="cap">Valores de partida do HPU de treino: 36 L/min, 150 bar, motor de 11 kW e tanque de 150 L. A cilindrada de 25 cm³ é aproximada.</p>
+</div>
+</div>
+</div></section>
+
+<section class="band" id="simbolos"><div class="in">
+<h2>Os símbolos leem-se sempre da mesma maneira</h2>
+<ul class="read">
+<li><b>Um quadrado, uma posição</b>Uma válvula com 3 posições tem 3 quadrados lado a lado.</li>
+<li><b>Desenha-se em repouso</b>As linhas ligam ao quadrado onde a válvula está sem tensão.</li>
+<li><b>Seta é caminho, T é tapado</b>Dentro do quadrado, a seta mostra por onde o óleo passa.</li>
+<li><b>Triângulo cheio é óleo</b>Aponta para onde o óleo vai. Vazio seria ar comprimido.</li>
+<li><b>Tracejado é comando</b>Linha contínua leva o óleo de trabalho. Tracejada é pilotagem ou dreno.</li>
+<li><b>Zigzag é mola</b>Uma seta diagonal por cima quer dizer ajustável.</li>
+<li><b>Ponto é ligação</b>Duas linhas que se cruzam sem ponto não estão ligadas.</li>
+</ul>
+<div class="two">
+<div class="sg sy" id="sg"></div>
+<div class="sdv sy"></div>
+</div>
+</div></section>
+
+<section class="band plane" id="navio"><div class="in">
+<h2>No navio, o HPU fica em baixo e o guincho em cima</h2>
+<p>O HPU de treino vai para um navio e move um guincho. Esta é a disposição típica, não o desenho desse navio.</p>
+<div class="two">
+<div>
+<div class="scroll">
+<svg id="ship" viewBox="0 0 900 250" role="img" aria-label="Corte lateral de um navio com o HPU debaixo do convés, à proa, ligado por tubos ao guincho no convés e por cabo elétrico à casa do leme">
+<rect class="oil" x="0" y="165" width="900" height="85"/>
+<path class="h" d="M40,110V175Q42,195 70,195H790Q850,195 880,110Z"/>
+<rect class="h" x="90" y="55" width="90" height="55"/><path class="l" d="M100,66H170V82H100Z"/>
+<rect class="h" x="230" y="98" width="440" height="12"/>
+<text x="90" y="44">Casa do leme</text><text x="450" y="156" text-anchor="middle">Porão de carga</text>
+<g id="sh-ctl"><rect class="h" x="122" y="90" width="24" height="14"/><path class="l d" d="M134,104V140H725"/></g>
+<g id="sh-pipe"><path class="l" d="M740,128V104H784M758,128V114H784"/></g>
+<g id="sh-hpu"><rect class="h" x="725" y="128" width="50" height="38"/></g>
+<g id="sh-win"><circle class="h" cx="797" cy="97" r="13"/><path class="l" d="M780,110H814M808,90L886,104V170"/></g>
+<text x="750" y="185" text-anchor="middle">HPU</text><text x="797" y="72" text-anchor="middle">Guincho</text>
+</svg>
+</div>
+<div class="row" id="shb" style="margin-top:12px"></div>
+</div>
+<div id="shd"></div>
+</div>
+<h3 style="margin-top:28px">O que muda por ser um navio</h3>
+<ul class="read">
+<li><b>Pouco espaço</b>O HPU tem de caber e de se conseguir abrir. Deixa folga para tirar o filtro e para encher.</li>
+<li><b>O navio mexe-se</b>O óleo oscila no tanque. A aspiração da bomba tem de ficar sempre coberta de óleo.</li>
+<li><b>Humidade e sal</b>Pintura e materiais contam mais do que numa fábrica.</li>
+<li><b>Trabalho por momentos</b>Um guincho trabalha minutos e espera horas. O grupo passa a maior parte do tempo parado ou em vazio.</li>
+<li><b>Regras e papéis</b>Os navios são inspecionados. Pode ser pedida documentação ou certificados das peças: pergunta o que se aplica.</li>
+</ul>
+</div></section>
+
+<section class="band inv" id="codigo"><div class="in">
+<h2>O código de uma válvula diz como ela é</h2>
+<p>A direcional do HPU de treino chama-se 4WE10-J-D24. Cada pedaço é uma característica.</p>
+<ul class="code">
+<li><b>4</b><span>4 ligações: P (pressão), T (tanque), A e B (para o consumidor).</span></li>
+<li><b>WE</b><span>Válvula direcional comandada por solenoide, ou seja, por eletricidade.</span></li>
+<li><b>10</b><span>Tamanho NG10. É o padrão de furação com que aparafusa ao bloco base (ISO 4401, também chamado CETOP 5).</span></li>
+<li><b>J</b><span>Tipo de êmbolo. Diz o que acontece ao centro: P tapado, A e B ligados ao tanque. É o quadrado do meio no esquema lá de cima.</span></li>
+<li><b>D24</b><span>Bobina de 24 V em corrente contínua.</span></li>
+</ul>
+<p class="cap" style="color:inherit">Leitura pela nomenclatura habitual destas válvulas. A ficha técnica do fabricante é que manda.</p>
+
+<h3 style="margin-top:28px">Três perguntas para pensares antes de abrir</h3>
+<details><summary>Para que serve a válvula 2/2?</summary><p>Na lista de peças tem a nota NA, normalmente aberta. O mais provável é ser a descarga da bomba: sem tensão deixa o óleo voltar ao tanque quase sem pressão, e o motor elétrico arranca e fica à espera sem esforço. Com tensão fecha e o circuito ganha pressão. É o passo 2 lá em cima. Confirma com o engenheiro.</p></details>
+<details><summary>Ao centro, o que segura a carga do guincho?</summary><p>Não é a direcional. No êmbolo J, A e B ficam ligados ao tanque, por isso o óleo não prende o motor. Costuma ser um travão no guincho ou uma válvula própria junto ao motor hidráulico. Boa pergunta para fazeres na empresa.</p></details>
+<details><summary>Porque é que a lista tem duas direcionais?</summary><p>Cada direcional comanda uma função. Duas válvulas servem duas funções, mas a lista só mostra um guincho. Não dá para saber pela lista qual é a segunda: pergunta.</p></details>
+<p class="cap" style="color:inherit;margin-top:24px">Simulação simplificada: caudal fixo de 36 L/min, rendimento de 0,85, sem fugas nem perdas de carga nas linhas. Quando a carga passa o valor da limitadora, o guincho para de uma vez; numa máquina real a transição é gradual.</p>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const fmt=n=>n.toLocaleString('pt-PT',{maximumFractionDigits:1});
+const Q0=36, KEY='hpu-base-v2';
+const S={step:0,cut:'bomba',ship:'hpu',on:false,byp:false,dir:'0',load:45,set:150,sym:'bomba',V:25,n:1450,p:150,eta:.85};
+const PRE=[{on:true,byp:false,dir:'0'},{on:true,byp:true,dir:'0',set:150},{on:true,byp:true,dir:'A',load:45,set:150},{on:true,byp:true,dir:'A',load:95,set:150}];
+const PIPES={suc:'M120,505V434',p1:'M120,386V290',ra:'M120,290H210',rb:'M210,290H330',rc:'M330,290H369V212',g:'M165,290V262',ri:'M210,290V330',ro:'M210,366V505',bi:'M330,290V333',bo:'M330,363V505',a:'M369,168V60H470V86',b:'M391,168V146H470V134',t:'M391,212V250H440V362',to:'M440,398V505'};
+const MOTORS=[0.37,0.55,0.75,1.1,1.5,2.2,3,4,5.5,7.5,11,15,18.5,22,30,37,45,55,75,90];
+const SAY={
+off:()=>'Motor parado. A bomba não roda: não há caudal nem pressão.',
+byp:()=>`A bomba empurra ${Q0} L/min, mas a válvula 2/2 está aberta e o óleo volta direto ao tanque. Quase sem resistência, quase sem pressão. O guincho não mexe: o óleo vai pelo caminho mais fácil.`,
+rel:(p,h)=>`A 2/2 fechou e a direcional está ao centro, com P tapado. O óleo não tem para onde ir: a pressão sobe até aos ${p} bar da limitadora, ela abre e os ${Q0} L/min voltam ao tanque. ${fmt(h)} kW viram calor.`,
+work:p=>`O óleo passa pela direcional e faz rodar o motor do guincho. A pressão é a que a carga pede, ${p} bar, e não a da limitadora. O retorno passa pelo filtro antes de chegar ao tanque.`,
+stall:(p,h,pl)=>`A carga pede ${pl} bar, mais do que a limitadora deixa. Ela abre aos ${p} bar, o guincho fica parado e ${fmt(h)} kW viram calor. É a segurança a funcionar.`};
+const SY=[
+{k:'tanque',pt:'Tanque',en:'Hydraulic reservoir',nl:'tank, reservoir',g:'<path d="M14,28V50H50V28"/><path d="M32,8V40"/>',
+ f:'Guarda o óleo. Também o arrefece e dá tempo para o ar e a sujidade se separarem.',
+ c:'Num esquema aparece muitas vezes repetido: todas as linhas que acabam neste símbolo voltam ao mesmo tanque. Uma linha que entra no retângulo termina abaixo do nível do óleo.'},
+{k:'bomba',pt:'Bomba',en:'Gearpump',nl:'tandwielpomp',g:'<path d="M32,4V16M32,48V60"/><circle cx="32" cy="32" r="16"/><path class="k" d="M32,17l7,11h-14z"/>',
+ f:'Aspira óleo do tanque e empurra-o para o circuito. De cilindrada fixa: cada volta desloca sempre o mesmo volume.',
+ c:'Dá caudal, não pressão. O triângulo cheio aponta para fora, por onde o óleo sai. Se a saída ficar tapada, a pressão sobe até alguma coisa ceder. Por isso há sempre uma limitadora logo a seguir.'},
+{k:'emotor',pt:'Motor elétrico',en:'E-motor, bell housing, motor-pump coupling',nl:'elektromotor, lantaarnstuk, koppeling',g:'<circle cx="24" cy="32" r="16"/><text x="24" y="38" text-anchor="middle">M</text><path d="M40,29H60M40,35H60"/>',
+ f:'Faz rodar a bomba. A campânula fixa a bomba ao motor e alinha os dois veios. O acoplamento liga os veios e absorve vibração.',
+ c:'O traço duplo é o veio. Um motor de 4 polos a 50 Hz roda a cerca de 1450 rpm, sempre igual, e por isso o caudal de uma bomba fixa também não muda.'},
+{k:'hmotor',pt:'Motor hidráulico',en:'Hydromotor (winch)',nl:'hydromotor, lier',g:'<path d="M32,4V16M32,48V60"/><circle cx="32" cy="32" r="16"/><path class="k" d="M25,19h14l-7,10zM25,45h14l-7,-10z"/>',
+ f:'O contrário da bomba: recebe óleo e devolve rotação. Aqui faz rodar o guincho.',
+ c:'Os triângulos apontam para dentro. Mais caudal dá mais rotação. Mais carga pede mais pressão. Trocando a entrada com a saída, roda ao contrário.'},
+{k:'ret',pt:'Válvula de retenção',en:'Checkvalve',nl:'terugslagklep',g:'<path d="M32,60V42M32,22V4"/><path d="M22,26L32,42L42,26"/><circle cx="32" cy="29" r="6"/>',
+ f:'Deixa o óleo passar num só sentido.',
+ c:'A esfera assenta numa sede em V. O óleo que vem do lado do vértice levanta a esfera e passa. No sentido contrário empurra-a contra a sede e fecha. Depois da bomba, impede que o óleo volte para trás quando o motor para.'},
+{k:'lim',pt:'Limitadora de pressão',en:'Pressure relief',nl:'drukbegrenzingsventiel',g:'<path d="M31,4V20M31,46V60"/><rect x="18" y="20" width="26" height="26"/><path d="M24,24V37"/><path class="k" d="M20,36h8l-4,7z"/><path d="M44,33l3,-5l4,10l4,-10l3,5"/><path d="M46,45L58,23"/><path class="d" d="M31,12H8V33H18"/>',
+ f:'É a segurança do circuito. Abre para o tanque quando a pressão chega ao valor ajustado.',
+ c:'Em repouso está fechada: a seta está desalinhada das ligações. A linha tracejada leva a pressão da entrada a empurrar contra a mola. Quando vence a mola, a seta alinha e o óleo passa. Todo o óleo que passa aqui vira calor.'},
+{k:'dir',w:132,pt:'Direcional 4/3',en:'Directional control valve',nl:'stuurventiel',g:'<rect x="24" y="18" width="28" height="28"/><rect x="52" y="18" width="28" height="28"/><rect x="80" y="18" width="28" height="28"/><path d="M33,44V25M43,20V39"/><path class="k" d="M30,26h6l-3,-6zM40,38h6l-3,6z"/><path d="M61,56V40M57,40H65M61,8V28L71,36M71,8V56"/><path d="M89,44L99,22M89,20L99,44"/><path d="M24,32l-2,-4l-3,8l-3,-8l-2,4M108,32l2,-4l3,8l3,-8l2,4"/><rect x="2" y="25" width="12" height="14"/><path d="M2,39L14,25"/><rect x="118" y="25" width="12" height="14"/><path d="M118,25L130,39"/>',
+ f:'Decide para onde vai o óleo: enrolar, parar ou desenrolar.',
+ c:'4 ligações e 3 posições, uma por quadrado. As linhas ligam ao quadrado do meio, que é o repouso. Quando um solenoide recebe tensão, imagina os quadrados a deslizar: o quadrado desse lado passa a ficar em cima das ligações. Sem tensão, as molas voltam a centrar.'},
+{k:'v22',w:96,pt:'Válvula 2/2',en:'2/2 valve',nl:'2/2-ventiel',g:'<path d="M38,6V20M38,44V58"/><rect x="26" y="20" width="24" height="24"/><rect x="50" y="20" width="24" height="24"/><path d="M38,23V37"/><path class="k" d="M35,36h6l-3,6z"/><path d="M62,20V27M58,27H66M62,44V37M58,37H66"/><path d="M26,32l-2,-4l-3,8l-3,-8l-2,4"/><rect x="74" y="25" width="12" height="14"/><path d="M74,39L86,25"/>',
+ f:'Uma torneira elétrica: aberta ou fechada.',
+ c:'2 ligações e 2 posições. O quadrado junto à mola é o repouso. Normalmente aberta (NA): passa sem tensão e fecha com tensão. Normalmente fechada (NC): o contrário.'},
+{k:'filtro',pt:'Filtro',en:'Return filter',nl:'retourfilter',g:'<path d="M32,4V12M32,52V60"/><path d="M32,12L52,32L32,52L12,32Z"/><path class="d" d="M18,32H46"/>',
+ f:'Retém as partículas antes de o óleo voltar ao tanque.',
+ c:'Um losango com um traço tracejado atravessado. No retorno apanha a sujidade que o circuito produziu. Quando entope, a pressão antes dele sobe. Muitos têm um indicador de sujidade ou uma válvula de bypass.'},
+{k:'mano',pt:'Manómetro',en:'Manometer gauge',nl:'manometer',g:'<path d="M32,44V60"/><circle cx="32" cy="28" r="16"/><path d="M32,28L42,19"/>',
+ f:'Mostra a pressão nesse ponto do circuito, em bar.',
+ c:'Não deixa passar caudal, só mede. A linha que lhe chega fica sob pressão mas parada.'},
+{k:'fecho',pt:'Válvula de fecho',en:'Manometer valve',nl:'afsluiter',g:'<path d="M4,32H16M48,32H60"/><path d="M16,22V42L32,32ZM48,22V42L32,32Z"/>',
+ f:'Isola o manómetro do resto do circuito.',
+ c:'Dois triângulos ponta com ponta. Abre-se só quando se quer ler a pressão. Fechada, protege o manómetro dos picos de pressão.'},
+{k:'acess',w:96,pt:'Acessórios do tanque',en:'Filling/breather cap, level indicator, level/temp. switch',nl:'vuldop met beluchting, peilglas, niveau- en temperatuurschakelaar',g:'<path d="M10,30V56H86V30"/><path d="M28,10L38,20L28,30L18,20Z"/><path class="d" d="M22,20H34"/><rect x="60" y="14" width="10" height="34"/><path d="M60,36H70"/><path d="M48,22V46"/><circle cx="48" cy="46" r="3"/>',
+ f:'Tampa de enchimento com respiro: por onde se enche, e deixa o ar entrar e sair filtrado quando o nível sobe e desce. Indicador de nível: visor para ver o óleo. Sensor de nível e temperatura: dá um sinal elétrico se o óleo baixar ou aquecer demais.',
+ c:'Este desenho é simplificado. Os símbolos exatos destes acessórios mudam de biblioteca para biblioteca: procura-os no programa pelo nome.'}
+];
+const SHIP=[
+{k:'hpu',b:'HPU',h:'O HPU fica debaixo do convés, perto do guincho',t:'Fica num espaço técnico, aparafusado a uma fundação soldada ao casco. Perto do guincho, para as linhas serem curtas. No desenho contam o atravancamento, o padrão de furos da base e o acesso ao filtro, ao bocal de enchimento e ao indicador de nível depois de montado.'},
+{k:'pipe',b:'Tubos',h:'Tubos de aço levam o óleo até ao convés',t:'Atravessam o convés e as anteparas. Nas pontas costumam levar mangueiras, que absorvem a vibração. É o estaleiro que os monta. Por isso o desenho do HPU tem de mostrar bem onde fica cada ligação e que rosca tem.'},
+{k:'win',b:'Guincho',h:'O guincho e o seu motor são do estaleiro',t:'Na lista de peças, o motor hidráulico vem marcado como fornecimento do estaleiro. O HPU só tem de lhe entregar o caudal e a pressão certos. A lista não diz que guincho é nem o que puxa.'},
+{k:'ctl',b:'Comando',h:'Comanda-se à distância, com 24 V',t:'Um botão na casa do leme ou no convés dá tensão às bobinas das válvulas. Com a leitura do circuito lá de cima: fecha a 2/2 para haver pressão e desloca a direcional para enrolar ou desenrolar. O sensor de nível e temperatura avisa se o óleo baixar ou aquecer demais.'}];
+$('#shb').innerHTML=SHIP.map(x=>`<button data-h="${x.k}">${x.b}</button>`).join('');
+const STEPS=[
+{h:'O óleo está parado no tanque',t:'Com o motor desligado não há caudal nem pressão. O tanque guarda o óleo e tudo o resto está à espera.',d:'Clica nas peças do esquema para saberes o que são. Depois carrega em Seguinte.',cut:'bomba',st:{on:false,byp:false,dir:'0',load:45,set:150}},
+{h:'Liga o motor: a bomba dá caudal',t:'A bomba aspira do tanque e empurra 36 L/min. A válvula 2/2 está aberta, por isso o óleo dá a volta e regressa ao tanque. Repara no manómetro: quase zero. A bomba dá caudal, não pressão.',d:'Vê no corte da bomba os dentes a levar o óleo.',cut:'bomba',st:{on:true,byp:false,dir:'0'}},
+{h:'Fecha a saída: aparece a pressão',t:'A 2/2 recebeu tensão e fechou. A direcional está ao centro, com P tapado. O óleo não tem para onde ir e a pressão sobe até a limitadora abrir. A pressão nasce da resistência.',d:'Arrasta o cursor da limitadora e vê o manómetro e o parafuso no corte.',cut:'lim',st:{on:true,byp:true,dir:'0',set:150}},
+{h:'Abre caminho: o guincho roda',t:'A bobina empurra o êmbolo da direcional e liga P a A. O óleo faz rodar o motor do guincho e volta por B, pelo filtro, ao tanque. A pressão desce para o que a carga pede e a limitadora fecha.',d:'Carrega em Desenrolar e em Centro e vê o êmbolo a deslizar no corte.',cut:'dir',st:{on:true,byp:true,dir:'A',load:45,set:150}},
+{h:'Mais carga pede mais pressão',t:'É a carga que decide a pressão de trabalho. A limitadora só decide o máximo. Se a carga pedir mais do que esse máximo, a limitadora abre e o guincho para.',d:'Arrasta o cursor da carga até passar o valor da limitadora.',cut:'lim',st:{on:true,byp:true,dir:'A',load:45,set:150}},
+{h:'Agora é contigo',t:'Já viste as três regras: a bomba dá caudal, a pressão nasce da resistência, e pressão vezes caudal é potência. Mexe em tudo à vontade.',d:'Mais abaixo: o HPU no navio, as contas, todos os símbolos e o código da válvula.',cut:'dir',st:{}}];
+const HIT=[['tanque',30,470,470,60],['emotor',28,388,44,44],['bomba',94,384,52,52],['ret',106,330,28,28],['mano',145,224,40,40],['lim',178,326,80,44],['v22',285,329,110,38],['dir',276,164,208,52],['hmotor',444,84,52,52],['filtro',420,360,40,40]];
+const go=i=>{S.step=i;Object.assign(S,STEPS[i].st);S.cut=STEPS[i].cut;draw()};
+const svg=s=>`<svg viewBox="0 0 ${s.w||64} 64" aria-hidden="true">${s.g}</svg>`;
+
+$('#pipes').innerHTML=Object.entries(PIPES).map(([k,d])=>`<path id="p-${k}" class="pipe" d="${d}"/><path id="f-${k}" class="fl" d="${d}"/>`).join('');
+$('#dots').innerHTML=STEPS.map((x,i)=>`<button data-i="${i}" aria-label="Passo ${i+1}">${i+1}</button>`).join('');
+$('#sch').insertAdjacentHTML('beforeend',HIT.map(([k,x,y,w,h])=>`<rect class="hit" data-k="${k}" x="${x}" y="${y}" width="${w}" height="${h}" tabindex="0" role="button" aria-label="${SY.find(q=>q.k==k).pt}"/>`).join(''));
+$('#sg').innerHTML=SY.map(s=>`<button data-s="${s.k}">${svg(s)}<span>${s.pt}</span></button>`).join('');
+
+function draw(){
+  const pl=Math.round(10+S.load*1.9);
+  let p=0,m='off';
+  if(S.on){
+    if(!S.byp){p=3;m='byp'}
+    else if(S.dir=='0'){p=S.set;m='rel'}
+    else if(pl>=S.set){p=S.set;m='stall'}
+    else{p=pl;m='work'}
+  }
+  const q=m=='work'?Q0:0, kw=S.on?p*Q0/600/.85:0, heat=(m=='rel'||m=='stall')?p*Q0/600:0;
+  const st={}, set=(ks,c,run,rev)=>ks.split(' ').forEach(k=>st[k]=[c,run,rev]);
+  const fw=S.dir=='A'?'a':'b', bk=S.dir=='A'?'b':'a';
+  if(m=='byp')set('suc p1 ra rb bi bo','lp',1);
+  if(m=='rel'||m=='stall'){set('suc ro','lp',1);set('p1 ra ri','hp',1);set('rb rc g bi','hp',0);if(m=='stall')set(fw,'hp',0)}
+  if(m=='work'){set('suc t to','lp',1);set('p1 ra rb rc','hp',1);set('g ri bi','hp',0);set(fw,'hp',1);set(bk,'lp',1,1)}
+  for(const k in PIPES){
+    const [c,run,rev]=st[k]||['',0,0];
+    $('#p-'+k).setAttribute('class','pipe '+c);
+    $('#f-'+k).setAttribute('class','fl'+(run?' run':'')+(rev?' rev':''));
+  }
+  $('#dv').style.transform=`translateX(${S.dir=='A'?44:S.dir=='B'?-44:0}px)`;
+  $('#v22').style.transform=`translateX(${S.byp?-30:0}px)`;
+  $('#rva').style.transform=`translateX(${heat?9:0}px)`;
+  $('#nd').style.transform=`rotate(${-120+Math.min(p,250)/250*240}deg)`;
+  $('#em').classList.toggle('on',S.on);
+  $('#sa').classList.toggle('on',S.dir=='A');$('#sb').classList.toggle('on',S.dir=='B');$('#s22').classList.toggle('on',S.byp);
+  $('#drum').setAttribute('class',m=='work'?(S.dir=='A'?'spin':'spin rev'):'');
+  $('#ld').setAttribute('height',12+S.load*.3);
+  $('#gt').textContent=p+' bar';$('#rt').textContent=S.set+' bar';
+  $('#o-pl').textContent=pl;$('#o-set').textContent=S.set;
+  $('#o-p').textContent=p;$('#o-q').textContent=q;$('#o-kw').textContent=fmt(kw);$('#o-h').textContent=fmt(heat);
+  $('#say').textContent=SAY[m](p,heat,pl);
+  const bo=$('#b-on'),bb=$('#b-byp');
+  bo.textContent='Motor elétrico: '+(S.on?'ligado':'parado');bo.setAttribute('aria-pressed',S.on);
+  bb.textContent='Válvula 2/2: '+(S.byp?'fechada, com tensão':'aberta, sem tensão');bb.setAttribute('aria-pressed',S.byp);
+  $$('[data-d]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d==S.dir));
+  for(const [id,v] of [['r-load',S.load],['r-set',S.set],['c-V',S.V],['c-n',S.n],['c-p',S.p],['c-eta',S.eta]]){const e=$('#'+id);if(document.activeElement!==e)e.value=v}
+
+  const cq=S.V*S.n/1000, cp=S.eta>0?S.p*cq/600/S.eta:0;
+  $('#k-q').textContent=fmt(cq);$('#k-p').textContent=fmt(cp);
+  $('#k-t').textContent=Math.round(cq*3)+' a '+Math.round(cq*5);
+  $('#k-m').textContent=fmt(MOTORS.find(x=>x>=cp)??cp);
+
+  const s=SY.find(x=>x.k==S.sym)||SY[1];
+  $$('#sg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s==s.k));
+  const sdh=`${svg(s)}<h3>${s.pt}</h3><p class="cap">Na lista de peças: ${s.en}. Em neerlandês: ${s.nl}.</p><p><b>O que faz.</b> ${s.f}</p><p><b>Como se comporta.</b> ${s.c}</p>`;
+  $$('.sdv').forEach(e=>e.innerHTML=sdh);
+  $$('.hit').forEach(e=>e.classList.toggle('sel',e.dataset.k==s.k));
+  const sp=STEPS[S.step]||STEPS[0];
+  $('#st-h').textContent=sp.h;$('#st-t').textContent=sp.t;$('#st-d').textContent=sp.d;
+  $$('#dots button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.i==S.step));
+  $('#prev').disabled=S.step<=0;$('#next').disabled=S.step>=STEPS.length-1;
+  $$('.cut').forEach(c=>c.hidden=c.id!='cut-'+S.cut);
+  $$('#cuts button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c==S.cut));
+  const cls=(id,c)=>$('#'+id).setAttribute('class','cv '+c);
+  const pc=!S.on?'':p>20?'hp':'lp', lo=S.on?'lp':'';
+  cls('cP',pc);cls('cT1',lo);cls('cT2',lo);
+  cls('cL',S.dir=='A'?pc:lo);cls('cA',S.dir=='A'?pc:lo);cls('cR',S.dir=='B'?pc:lo);cls('cB',S.dir=='B'?pc:lo);
+  $('#spool').style.transform=`translateX(${S.dir=='A'?25:S.dir=='B'?-25:0}px)`;
+  $('#kA').classList.toggle('on',S.dir=='A');$('#kB').classList.toggle('on',S.dir=='B');
+  const so=(S.set-50)/150*12, up=heat?12:0;
+  cls('rIn',pc);cls('rCh',heat?'lp':'');cls('rOut',heat?'lp':'');
+  $('#pop').style.transform=`translateY(${-up}px)`;$('#scr').style.transform=`translateY(${so}px)`;
+  $('#spr').style.transform=`translateY(${so}px) scaleY(${(52-so-up)/52})`;
+  cls('gIn',lo);cls('gOut',pc);
+  $('#g1').setAttribute('class',S.on?'spin':'');$('#g2').setAttribute('class',S.on?'spin rev':'');
+  const sh=SHIP.find(x=>x.k==S.ship)||SHIP[0];
+  for(const x of SHIP)$('#sh-'+x.k).setAttribute('class',x==sh?'hl':'');
+  $$('#shb button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.h==sh.k));
+  $('#shd').innerHTML=`<h3>${sh.h}</h3><p>${sh.t}</p>`;
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+}
+
+function start(d){
+  let o={};try{o=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+  Object.assign(S,o,d||{});
+  $('#b-on').onclick=()=>{S.on=!S.on;draw()};
+  $('#b-byp').onclick=()=>{S.byp=!S.byp;draw()};
+  $$('[data-d]').forEach(b=>b.onclick=()=>{S.dir=b.dataset.d;draw()});
+  $$('[data-pre]').forEach(b=>b.onclick=()=>{Object.assign(S,PRE[b.dataset.pre]);draw()});
+  $$('#dots button').forEach(b=>b.onclick=()=>go(+b.dataset.i));
+  $('#prev').onclick=()=>go(Math.max(0,S.step-1));$('#next').onclick=()=>go(Math.min(STEPS.length-1,S.step+1));
+  $$('#cuts button').forEach(b=>b.onclick=()=>{S.cut=b.dataset.c;draw()});
+  $$('.hit').forEach(e=>{e.onclick=()=>{S.sym=e.dataset.k;draw()};e.onkeydown=v=>{if(v.key=='Enter'||v.key==' '){v.preventDefault();e.onclick()}}});
+  $$('#shb button').forEach(b=>b.onclick=()=>{S.ship=b.dataset.h;draw()});
+  $$('#sg button').forEach(b=>b.onclick=()=>{S.sym=b.dataset.s;draw()});
+  $('#r-load').oninput=e=>{S.load=+e.target.value;draw()};
+  $('#r-set').oninput=e=>{S.set=+e.target.value;draw()};
+  for(const k of ['V','n','p','eta'])$('#c-'+k).oninput=e=>{S[k]=+e.target.value||0;draw()};
+  draw();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
